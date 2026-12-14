@@ -1,0 +1,4 @@
+run,model,fold,tag,pretrained,augment,epochs,best_epoch,lr,batch_size,limit,params_M,train_minutes,val_auc,tta,val_auc_final,val_acc,val_f1,commit,gpu,finished
+resnet18_fold0_smoke,resnet18,0,smoke,True,True,1,1,0.001,256,4000,11.18,0.1,0.87243,False,0.87243,0.796,0.73158,dca97cb,Tesla T4,2026-12-14T13:48:35
+simple_cnn_fold0,simple_cnn,0,,False,True,8,8,0.003,256,0,1.17,13.3,0.99028,True,0.99082,0.96139,0.95153,dca97cb,Tesla T4,2026-12-14T14:03:21
+resnet18_fold0,resnet18,0,,True,True,8,8,0.001,256,0,11.18,9.0,0.99425,True,0.99553,0.97278,0.96611,dca97cb,Tesla T4,2026-12-14T14:13:14
