@@ -75,6 +75,12 @@ Notebooks (`jupyter lab`, or open them in VS Code):
 
 Both read `data/memmap/` and `data/cache/`, so run step 3 first.
 
+## 5. Train on Kaggle
+
+Import `notebooks/kaggle_train.ipynb` into Kaggle and follow the setup at its top. One
+**Save & Run All** trains the models, scores them on Kaggle's test set (late submission, AUC only)
+and produces `results.zip`. Unzip that into `results/` and commit it.
+
 ---
 
 ## Conventions
