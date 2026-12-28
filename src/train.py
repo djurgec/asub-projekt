@@ -11,7 +11,7 @@ Run from the repo root:
 Each run writes to runs/<model>_fold<k>[_<tag>]/:
 
     config.json     all arguments + git commit, so a result can be reproduced
-    history.csv     per-epoch train loss, val loss, val AUC/accuracy, lr, time
+    history.csv     per-epoch train loss, val loss, val AUC/accuracy/recall, lr, time
     best.pt         weights of the epoch with the highest val AUC
     oof.csv         id, label, prob for the validation fold (best weights)
     submission.csv  Kaggle submission for the test set (only with --predict-test)
@@ -60,7 +60,7 @@ def parse_args():
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--no-pretrained", action="store_true", help="random init instead of ImageNet weights")
     ap.add_argument("--no-augment", action="store_true", help="train without augmentation (for ablations)")
-    ap.add_argument("--tta", action="store_true",
+    ap.add_argument("--tta", action=argparse.BooleanOptionalAction, default=True,
                     help="final evaluation averages the 8 flips/rotations of each image")
     ap.add_argument("--predict-test", action="store_true", help="also write submission.csv for Kaggle")
     ap.add_argument("--limit", type=int, default=0,
@@ -229,9 +229,10 @@ def main():
         _, y_val, p_val = predict(model, val_loader, device, use_amp)
         m = calculate_metrics(y_val, p_val)
         row = {"epoch": epoch, "train_loss": train_loss, "val_loss": bce(y_val, p_val),
-               "val_auc": m["roc_auc"], "val_acc": m["accuracy"],
+               "val_auc": m["roc_auc"], "val_acc": m["accuracy"], "val_recall": m["recall"],
                "lr": optimizer.param_groups[0]["lr"], "seconds": time.perf_counter() - t0}
-        history.append(row)
+        # lr gets 3 significant digits instead: it falls far below 0.001
+        history.append({k: float(f"{v:.3g}") if k == "lr" else round(v, 3) for k, v in row.items()})
         pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
 
         improved = m["roc_auc"] > best_auc
@@ -240,7 +241,7 @@ def main():
             torch.save(model.state_dict(), run_dir / "best.pt")
         print(f"epoch {epoch:2d}/{args.epochs}  train_loss {train_loss:.4f}  "
               f"val_loss {row['val_loss']:.4f}  val_auc {m['roc_auc']:.4f}  "
-              f"val_acc {m['accuracy']:.4f}  {row['seconds']:.0f}s" + ("  *best*" if improved else ""),
+              f"val_acc {m['accuracy']:.4f}  val_recall {m['recall']:.4f}  {row['seconds']:.0f}s" + ("  *best*" if improved else ""),
               flush=True)
     train_minutes = (time.perf_counter() - t_start) / 60
 
@@ -263,18 +264,20 @@ def main():
         print(f"wrote {run_dir / 'submission.csv'} ({len(test_ids)} rows)", flush=True)
 
     # ---- one row in the shared comparison table
+    # (the remaining settings - fold, augment, tta, commit, gpu, ... - are in config.json)
     summary = {
-        "run": run_name, "model": args.model, "fold": args.fold, "tag": args.tag,
-        "pretrained": not args.no_pretrained and args.model != "simple_cnn",
-        "augment": not args.no_augment, "epochs": args.epochs, "best_epoch": best_epoch,
-        "lr": args.lr, "batch_size": args.batch_size, "limit": args.limit,
-        "params_M": round(n_params / 1e6, 2), "train_minutes": round(train_minutes, 1),
-        "val_auc": round(best_auc, 5), "tta": args.tta, "val_auc_final": round(final["roc_auc"], 5),
-        "val_acc": round(final["accuracy"], 5), "val_f1": round(final["f1"], 5),
-        "commit": config["commit"], "gpu": config["gpu"], "finished": datetime.now().isoformat(timespec="seconds"),
+        "run": run_name, "model": args.model, "epochs": args.epochs, "best_epoch": best_epoch,
+        "lr": args.lr, "batch_size": args.batch_size,
+        "params_M": round(n_params / 1e6, 3), "train_minutes": round(train_minutes, 3),
+        # final evaluation of the best epoch, with TTA unless --no-tta (history.csv is without TTA)
+        "val_auc": round(final["roc_auc"], 3), "val_acc": round(final["accuracy"], 3), "val_recall": round(final["recall"], 3),
+        "val_f1": round(final["f1"], 3),
     }
     results_path = args.out / "results.csv"
-    pd.DataFrame([summary]).to_csv(results_path, mode="a", header=not results_path.exists(), index=False)
+    table = pd.DataFrame([summary])
+    if results_path.exists():       # match columns by name: older files may lack newer metrics
+        table = pd.concat([pd.read_csv(results_path), table], ignore_index=True)
+    table.to_csv(results_path, index=False)
     print(f"appended to {results_path}", flush=True)
 
 
