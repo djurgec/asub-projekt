@@ -1,4 +1,0 @@
-run,model,epochs,best_epoch,lr,batch_size,params_M,train_minutes,val_auc,val_acc,val_recall,val_f1
-resnet18_fold0_smoke,resnet18,1,1,0.001,256,11.18,0.1,0.872,0.796,0.663,0.732
-simple_cnn_fold0,simple_cnn,8,8,0.003,256,1.17,13.3,0.991,0.961,0.936,0.952
-resnet18_fold0,resnet18,8,8,0.001,256,11.18,9.0,0.996,0.973,0.958,0.966

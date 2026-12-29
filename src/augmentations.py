@@ -1,10 +1,4 @@
-"""
-Albumentations pipelines for the histopathology project.
-
-The label depends on the centre 32x32 region of each 96x96 tile.
-Therefore, these transforms deliberately avoid random crops, translations,
-or other operations that can move the centre region out of frame.
-"""
+"""Image augmentations. They never move the centre 32x32 region, which decides the label."""
 
 import albumentations as A
 

@@ -1,98 +1,83 @@
 # ASUB — Histopathologic Cancer Detection
 
-Kaggle competition: <https://www.kaggle.com/competitions/histopathologic-cancer-detection>
+Predict whether the centre 32×32 region of a 96×96 lymph-node tile contains tumour tissue.
+Data: [Kaggle competition](https://www.kaggle.com/competitions/histopathologic-cancer-detection)
+(220,025 training and 57,458 test tiles).
 
-96×96 lymph-node patches; predict the probability that the **centre 32×32 region** contains
-tumour tissue. Metric: ROC AUC. 220,025 train / 57,458 test images.
-
-
----
-
-## 1. Environment
+## 1. Get the code
 
 ```
+git clone https://github.com/djurgec/asub-projekt.git
+cd asub-projekt
 conda create -n asub python=3.11 -y
 conda activate asub
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install numpy pandas pyarrow pillow opencv-python-headless scikit-learn "albumentations<2" timm h5py tqdm matplotlib jupyterlab
 ```
 
+## 2. Prepare the data (once)
 
-## 2. Data
+Skip this step if you only train on Kaggle and the team's Kaggle dataset (step 3) already exists.
 
-The dataset is not in this repo (8 GB). Download it from Kaggle as a zip file.
+1. Download the competition data and unzip it into `data/`:
 
-Unzip it so that `data/` looks like this:
+   ```
+   data/
+     train/
+     test/
+     train_labels.csv
+   ```
+
+2. Pack the images. It must end with `ALL OK`; after that you can delete `data/train/` and `data/test/`.
+
+   ```
+   python scripts/repack.py
+   ```
+
+3. Only for the notebooks `01` and `02`:
+
+   ```
+   python scripts/image_features.py
+   ```
+
+The folds are already in `splits/folds.csv`. All tiles of one slide are in the same fold.
+
+## 3. Create the Kaggle dataset (one person, once)
+
+1. On Kaggle, create a new **private dataset** and upload these five files:
+
+   ```
+   data/memmap/train_images.npy
+   data/memmap/train_index.parquet
+   data/memmap/test_images.npy
+   data/memmap/test_index.parquet
+   data/train_labels.csv
+   ```
+
+2. Share it with the team in the dataset's settings.
+
+## 4. Train on Kaggle
+
+1. Push your changes to `main`. The notebook downloads the code from there.
+2. Accept the rules on the competition page.
+3. Import `notebooks/kaggle_train.ipynb` into Kaggle.
+4. **Add Input**: the dataset from step 3.
+5. Set **Accelerator** to GPU T4 x2 and **Internet** to on.
+6. Create an API token in your Kaggle settings. Add it under **Add-ons → Secrets** as
+   `KAGGLE_API_TOKEN` and tick its checkbox.
+7. **Save Version → Save & Run All (Commit)**.
+
+## 5. Save the results
+
+From the finished version's **Output** tab:
+
+1. Unzip `results.zip` into `results/`, then commit and push.
+2. Download `asub-projekt/runs/<run>/best.pt` (the trained model) to the shared drive.
+
+## Train locally (optional)
 
 ```
-data/
-  train/                  220,025 .tif files
-  test/                    57,458 .tif files
-  train_labels.csv
-  sample_submission.csv
+python src/train.py --model resnet18 --fold 0 --epochs 8
 ```
 
-## 3. Build the derived files
-
-Run from the repo root, in this order:
-
-```
-python scripts/repack.py
-```
-
-```
-python scripts/image_features.py
-```
-
-```
-python scripts/make_splits.py
-```
-
-What they do:
-
-| script | time | produces |
-| --- | --- | --- |
-| `repack.py` | ~2 min | `data/memmap/` — all images as one uint8 array per split, plus exact channel stats. Reading 277k small files every epoch is the main bottleneck; this removes it. |
-| `image_features.py` | ~2 min | `data/cache/features_*.parquet` — per-tile colour stats and perceptual hashes |
-| `make_splits.py` | ~1 min | `splits/folds.csv` — the shared 5-fold split (**already committed; see note below**) |
-
-`repack.py` re-decodes 500 random patches at the end and compares them byte-for-byte with the
-originals. It must print `ALL OK`. Once it does, `data/train/` and `data/test/` can be deleted
-(~7.7 GB).
-
-## 4. Check it worked
-
-```
-python -c "import numpy as np; a=np.load('data/memmap/train_images.npy', mmap_mode='r'); print(a.shape, a.dtype)"
-```
-
-Expected: `(220025, 96, 96, 3) uint8`
-
-Notebooks (`jupyter lab`, or open them in VS Code):
-
-- `notebooks/01_suspect_images.ipynb` — blank/degenerate tiles and whether to drop any (decision: no)
-- `notebooks/02_stain_variation.ipynb` — stain variation across slides, near-duplicate check
-
-Both read `data/memmap/` and `data/cache/`, so run step 3 first.
-
-## 5. Train on Kaggle
-
-Import `notebooks/kaggle_train.ipynb` into Kaggle and follow the setup at its top. One
-**Save & Run All** trains the models, scores them on Kaggle's test set (late submission, AUC only)
-and produces `results.zip`. Unzip that into `results/` and commit it.
-
----
-
-## Conventions
-
-- Add a new package to the `pip install` line above in the same commit as the code that imports it.
-
-## Dataset facts worth knowing
-
-- Positive rate: **40.50%** (89,117 of 220,025) — balanced enough that no resampling is needed.
-- Exact per-channel normalization constants (all 2.03B training pixels, in `data/memmap/stats.json`):
-  `mean = [0.7025, 0.5463, 0.6965]`, `std = [0.2389, 0.2821, 0.2163]`
-- The label depends on the centre 32×32 only, but use the **full 96×96** as model input — the
-  surrounding tissue is informative context. Never augment in a way that moves the centre out of
-  frame (flips and 90° rotations are safe; large random crops are not).
-- Colour statistics alone reach **0.915 AUC**.
+The results are written to `runs/`.

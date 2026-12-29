@@ -1,22 +1,6 @@
-"""
-Train one model on one cross-validation fold and save everything needed to
-compare models afterwards.
-
-Run from the repo root:
+"""Train one model on one fold and save the results in runs/<model>_fold<k>/.
 
     python src/train.py --model resnet18 --fold 0 --epochs 8
-    python src/train.py --model simple_cnn --fold 0 --epochs 8 --lr 3e-3
-    python src/train.py --model resnet18 --fold 0 --epochs 1 --limit 4000   # smoke test
-
-Each run writes to runs/<model>_fold<k>[_<tag>]/:
-
-    config.json     all arguments + git commit, so a result can be reproduced
-    history.csv     per-epoch train loss, val loss, val AUC/accuracy/recall, lr, time
-    best.pt         weights of the epoch with the highest val AUC
-    oof.csv         id, label, prob for the validation fold (best weights)
-    submission.csv  Kaggle submission for the test set (only with --predict-test)
-
-and appends one summary row to runs/results.csv, the table for comparing models.
 """
 
 from __future__ import annotations

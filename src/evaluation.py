@@ -1,9 +1,4 @@
-"""
-Evaluation utilities for binary classification.
-
-The model should return one logit per image (shape [N] or [N, 1]).
-ROC-AUC is computed from probabilities, not thresholded predictions.
-"""
+"""Metrics for binary classification."""
 
 from typing import Dict, Iterable, Optional
 

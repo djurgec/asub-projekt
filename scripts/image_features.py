@@ -1,19 +1,4 @@
-"""Per-image colour features and perceptual hashes for both splits.
-
-Two things come out of one pass over the memmaps:
-
-* per-channel mean and std  -> the stain signature of a tile. Patches from one slide
-  share a stain signature, so clustering these is the closest thing we have to a
-  slide id (Kaggle does not publish one).
-* a 56-bit dHash           -> near-duplicate detection. Tiles sampled from
-  overlapping positions on the same slide look nearly identical; if they straddle a
-  fold boundary the validation score is inflated.
-
-Writes data/cache/features_{train,test}.parquet.
-
-Usage:
-    python scripts/image_features.py
-"""
+"""Compute colour statistics and a perceptual hash per tile -> data/cache/ (used by the notebooks)."""
 
 from __future__ import annotations
 

@@ -1,17 +1,4 @@
-"""
-Model factory for the histopathology project.
-
-Every model takes a normalized (N, 3, 96, 96) batch and returns one logit per
-image, shape (N,). Loss is BCEWithLogitsLoss; probabilities come from sigmoid.
-
-Two kinds of model:
-
-* "simple_cnn"  - a small CNN written here and trained from scratch. It is the
-                  reference point: how far do we get without transfer learning?
-* any timm name - e.g. "resnet18", "efficientnet_b0", "densenet121",
-                  "convnext_nano". With pretrained=True the ImageNet weights are
-                  downloaded (needs internet) and fine-tuned on our data.
-"""
+"""Models: "simple_cnn" (our own small CNN) or any timm model name, e.g. "resnet18"."""
 
 import torch
 import torch.nn as nn

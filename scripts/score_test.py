@@ -1,20 +1,6 @@
-"""Score trained models on Kaggle's test set and collect everything in results/.
+"""Submit the test predictions in runs/ to Kaggle and save all results and scores in results/.
 
-We have no labels for the test images, only Kaggle does. So for every finished run in
-runs/ that has a submission.csv (train.py --predict-test) this script uploads the
-predictions as a late submission, waits for the score, and then writes
-
-    results/results.csv          one row per run, incl. test_auc_public / test_auc_private
-    results/history_<run>.csv    per-epoch training history
-
-Kaggle scores two separate parts of the test set, "public" and "private"; both are AUC.
-Smoke tests (--limit) are skipped. If no score arrives, the other results are still saved,
-and running the script again picks up where it stopped without submitting twice.
-
-Needs `pip install -U kaggle` and an API token in the KAGGLE_API_TOKEN variable.
-
-    python scripts/score_test.py --check     # only test that the token works
-    python scripts/score_test.py
+Needs the `kaggle` package and an API token in KAGGLE_API_TOKEN.
 """
 
 from __future__ import annotations
@@ -110,6 +96,7 @@ def main():
             failed = True
             print(f"{run}: NO TEST SCORE - {type(e).__name__}: {e}", flush=True)
 
+    new_runs = list(table["run"])
     # a rerun replaces the old row of the same name; all other rows stay
     args.results.mkdir(parents=True, exist_ok=True)
     out = args.results / "results.csv"
@@ -117,7 +104,7 @@ def main():
         old = pd.read_csv(out)
         table = pd.concat([old[~old["run"].isin(table["run"])], table], ignore_index=True)
     table.to_csv(out, index=False, lineterminator="\n")
-    for run in table["run"]:
+    for run in new_runs:
         if (args.runs / run / "history.csv").exists():
             shutil.copy(args.runs / run / "history.csv", args.results / f"history_{run}.csv")
     print(f"wrote {out}", flush=True)

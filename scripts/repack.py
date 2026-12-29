@@ -1,21 +1,4 @@
-"""Repack the Kaggle histopathologic-cancer-detection TIFFs into uint8 memmaps.
-
-Reading 277k individual .tif files once per epoch is the main bottleneck in this
-project. This script does that read exactly once and writes, per split:
-
-    <dst>/train_images.npy     (N, 96, 96, 3) uint8   raw pixels, lossless
-    <dst>/train_index.parquet  id -> row mapping (+ label for train)
-    <dst>/stats.json           exact per-channel mean/std over all train pixels
-
-Row order is the sorted id order, so index i means the same image for everyone.
-
-Afterwards a Dataset reads `images[i]` from the memmap instead of opening a file,
-which turns a ~10 minute pass into seconds.
-
-Usage:
-    python scripts/repack.py                          # data/ -> data/memmap/
-    python scripts/repack.py --workers 4 --verify 1000
-"""
+"""Pack the .tif images into one array per split -> data/memmap/ (much faster to read)."""
 
 from __future__ import annotations
 

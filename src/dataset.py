@@ -1,27 +1,5 @@
 
-"""
-PyTorch Dataset for the histopathology project.
-
-Expected files:
-
-data/
-    memmap/
-        train_images.npy
-        test_images.npy
-        train_index.parquet
-        test_index.parquet
-    train_labels.csv
-
-splits/
-    folds.csv
-
-The parquet index created by repack.py contains:
-    id, row, label (train)
-    id, row (test)
-
-The `row` column is the authoritative mapping between image IDs
-and positions in the corresponding NumPy array.
-"""
+"""PyTorch Dataset. Reads data/memmap/, data/train_labels.csv and splits/folds.csv."""
 
 from pathlib import Path
 from typing import Optional, Union
