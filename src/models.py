@@ -56,9 +56,11 @@ def build_model(name: str, pretrained: bool = True, drop_rate: float = 0.2) -> n
 
     import timm
 
+    # ViTs expect 224x224 by default; CNNs accept any size
+    extra = {"img_size": 96} if name.startswith("vit_") else {}
     try:
         model = timm.create_model(
-            name, pretrained=pretrained, num_classes=1, drop_rate=drop_rate
+            name, pretrained=pretrained, num_classes=1, drop_rate=drop_rate, **extra
         )
     except RuntimeError as e:
         if "Unknown model" in str(e):
