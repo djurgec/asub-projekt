@@ -1,0 +1,23 @@
+{
+  "model": "simple_cnn",
+  "fold": 0,
+  "epochs": 15,
+  "batch_size": 256,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "no_pretrained": false,
+  "no_augment": false,
+  "tta": true,
+  "predict_test": true,
+  "limit": 0,
+  "workers": 4,
+  "seed": 42,
+  "root": "/kaggle/working/asub-projekt",
+  "out": "/kaggle/working/asub-projekt/runs",
+  "tag": "",
+  "run": "simple_cnn_fold0",
+  "commit": "fd0d43a",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "started": "2026-12-30T16:28:47"
+}

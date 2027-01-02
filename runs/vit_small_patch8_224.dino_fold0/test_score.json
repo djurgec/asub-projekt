@@ -1,0 +1,6 @@
+{
+  "sha256": "2a0a3ad8c4a6603cfbb2371ed61036e3d3ce3a3f390c31d050129920d51462a4",
+  "ref": 60733578,
+  "test_auc_public": 0.9675,
+  "test_auc_private": 0.949
+}

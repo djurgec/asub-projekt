@@ -1,8 +1,9 @@
 
 data/
 
-# Training output: checkpoints, logs, predictions, run metadata
-runs/
+# Training output: everything in runs/ is committed except models and smoke tests
+runs/results.csv
+runs/*smoke*/
 *.pth
 *.pt
 *.ckpt

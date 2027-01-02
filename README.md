@@ -31,8 +31,8 @@ pip install numpy pandas pyarrow pillow opencv-python-headless scikit-learn "alb
 
 From the finished version's **Output** tab:
 
-1. Unzip `results.zip` into `results/`, then commit and push.
-2. Download `asub-projekt/runs/<run>/best.pt` (the trained model) to the shared drive.
+1. Download `results.zip` and extract it directly into the `asub-projekt` folder. It fills `results/` and `runs/`.
+2. Commit and push `results/` and `runs/`. Git skips the trained models (`best.pt`); share those through the shared drive.
 
 ## Work locally (optional)
 

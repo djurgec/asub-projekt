@@ -1,0 +1,23 @@
+{
+  "model": "vit_small_patch8_224.dino",
+  "fold": 0,
+  "epochs": 15,
+  "batch_size": 128,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "no_pretrained": false,
+  "no_augment": false,
+  "tta": true,
+  "predict_test": true,
+  "limit": 0,
+  "workers": 4,
+  "seed": 42,
+  "root": "/kaggle/working/asub-projekt",
+  "out": "/kaggle/working/asub-projekt/runs",
+  "tag": "",
+  "run": "vit_small_patch8_224.dino_fold0",
+  "commit": "fd0d43a",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "started": "2026-12-30T17:48:08"
+}
